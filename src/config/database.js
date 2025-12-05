@@ -1,4 +1,3 @@
-// src/config/database.js
 const { Pool } = require('pg');
 require('dotenv').config();
 
@@ -8,6 +7,9 @@ const pool = new Pool({
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
+  ssl: {
+    rejectUnauthorized: false // ✅ Render ne fournit pas de certificat auto-signé
+  }
 });
 
 // Fonction de connexion principale
@@ -15,7 +17,7 @@ const connectDB = async () => {
   try {
     const client = await pool.connect();
     console.log('✅ Connexion PostgreSQL établie avec succès');
-    client.release(); // libère juste le client, mais le pool reste actif
+    client.release();
   } catch (err) {
     console.error('❌ Erreur de connexion PostgreSQL :', err.message);
     process.exit(1);

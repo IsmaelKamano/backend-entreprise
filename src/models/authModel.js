@@ -1,10 +1,12 @@
 // models/authModel.js
-const { db } = require('../config/database');
+const { pool } = require('../config/database');
 const bcrypt = require('bcrypt');
 
+const ENTREPRISE_TABLE = process.env.ENTREPRISE_TABLE || 'entreprise';
+
 const findByEmail = async (email) => {
-  const [rows] = await db.execute(
-    'SELECT id, email, mot_de_passe, isVerified FROM users WHERE email = ?',
+  const { rows } = await pool.query(
+    `SELECT id, email, mot_passe AS mot_de_passe, is_verified FROM ${ENTREPRISE_TABLE} WHERE email = $1 LIMIT 1`,
     [email]
   );
   return rows[0] || null;

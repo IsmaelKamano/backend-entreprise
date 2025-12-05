@@ -4,7 +4,7 @@ const { findByEmail, checkPassword } = require('../models/authModel');
 const jwt = require('jsonwebtoken');
 
 const signToken = (id, email) => {
-  return jwt.sign({ id, email }, process.env.JWT_SECRET, { expiresIn: '7d' });
+  return jwt.sign({ id, email }, process.env.JWT_KEY, { expiresIn: '7d' });
 };
 
 exports.register = async (req, res) => {
@@ -36,18 +36,20 @@ exports.login = async (req, res) => {
   }
 
   try {
+    const now = new Date().toISOString();
+    console.log(`[AUTH][${now}] Tentative de connexion`, { email });
     const user = await findByEmail(email);
     if (!user || !(await checkPassword(mot_de_passe, user.mot_de_passe))) {
+      console.log(`[AUTH][${now}] Identifiants invalides`, { email });
       return res.status(401).json({ message: 'Mauvais identifiants' });
     }
 
-    if (!user.isVerified) {
-      return res.status(403).json({ message: 'Vérifie ton email d\'abord' });
-    }
-
     const token = signToken(user.id, user.email);
+    console.log(`[AUTH][${now}] Connexion OK`, { id: user.id, email: user.email });
     res.json({ message: 'Connexion OK', token });
   } catch (err) {
+    const now = new Date().toISOString();
+    console.error(`[AUTH][${now}] Erreur`, { message: err.message, stack: err.stack });
     res.status(500).json({ message: 'Erreur serveur' });
   }
 };

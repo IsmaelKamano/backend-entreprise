@@ -38,6 +38,8 @@ But
    - `PORT=80` (ou le port public souhaité)
    - `FRONTEND_URL=https://mon-domaine.com` (URL publique du frontend/du site)
 
+   - IMPORTANT (SSL DB) : si vous utilisez Render Postgres (ou un autre provider qui exige TLS), ajoutez `DB_SSL=true` aux variables d'environnement backend. Le code active aussi SSL automatiquement en production quand le host ressemble à `render.com`, mais définir explicitement `DB_SSL=true` est recommandé.
+
    Dans le frontend (Vite) — sur Render ou autre hébergeur static — définir ces variables d'environnement pour la build :
 
    - `VITE_API_URL=https://backend-entreprise.onrender.com/api`

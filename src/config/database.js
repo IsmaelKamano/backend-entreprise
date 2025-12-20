@@ -7,7 +7,19 @@ const pool = new Pool({
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
-  ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false
+  // SSL handling:
+  // - If DB_SSL is explicitly set, use it.
+  // - Otherwise, enable SSL automatically in production or when the host looks like a managed provider (render.com).
+  ssl: (() => {
+    if (process.env.DB_SSL) {
+      return process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false;
+    }
+    const host = (process.env.DB_HOST || '').toLowerCase();
+    if (process.env.NODE_ENV === 'production' || host.includes('render.com') || host.includes('cloud') ) {
+      return { rejectUnauthorized: false };
+    }
+    return false;
+  })()
 });
 
 // Fonction de connexion principale

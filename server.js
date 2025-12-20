@@ -38,7 +38,10 @@ const startServer = async () => {
   try {
     await connectDB(); // 🔌 Connexion PostgreSQL
     server.listen(PORT, () => {
-      console.log(`✅ Serveur démarré sur http://localhost:${PORT}`);
+      const frontend = process.env.FRONTEND_URL && process.env.FRONTEND_URL !== ''
+        ? process.env.FRONTEND_URL.replace(/\/$/, '')
+        : `http://localhost:${PORT}`;
+      console.log(`✅ Serveur démarré sur ${frontend}`);
     });
   } catch (err) {
     console.error('❌ Impossible de démarrer le serveur :', err.message);

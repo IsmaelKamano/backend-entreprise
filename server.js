@@ -11,7 +11,7 @@ const server = http.createServer(app);
 
 const io = new Server(server, {
   cors: {
-    origin: "*", // Allow all origins for now, restrict in production
+    origin: process.env.FRONTEND_URL || "*", // Use FRONTEND_URL in production
     methods: ["GET", "POST", "PUT", "DELETE"]
   }
 });

@@ -7,9 +7,7 @@ const pool = new Pool({
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
-  ssl: {
-    rejectUnauthorized: false // ✅ Render ne fournit pas de certificat auto-signé
-  }
+  ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false
 });
 
 // Fonction de connexion principale
@@ -20,7 +18,16 @@ const connectDB = async () => {
     client.release();
   } catch (err) {
     console.error('❌ Erreur de connexion PostgreSQL :', err.message);
-    process.exit(1);
+    // If SKIP_DB is set we won't exit the process — useful for local frontend/backend testing
+    if (process.env.SKIP_DB === 'true') {
+      console.warn('⚠️ SKIP_DB=true — démarrage sans connexion DB (seulement pour tests locaux)');
+      return;
+    }
+
+    // Only exit in true production when DB is required
+    if (process.env.NODE_ENV === 'production') {
+      process.exit(1);
+    }
   }
 };
 
